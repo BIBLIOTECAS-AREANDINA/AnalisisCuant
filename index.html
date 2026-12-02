@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnalisisCuant — Análisis Cuantitativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F2040;--navy2:#1A3260;--navy3:#243F7A;
+  --teal:#1A8C7A;--teal-pale:#E6F5F2;--teal-mid:#2AAF99;
+  --indigo:#3D52B0;--indigo-pale:#EEF1FB;
+  --amber:#B86E00;--amber-pale:#FEF3E2;
+  --red:#C13030;--red-pale:#FEF0F0;
+  --green:#1F7A4A;--green-pale:#E8F5EE;
+  --slate:#5A6A7E;--slate-lt:#8899AA;
+  --border:#DDE1E8;--border2:#C8CDD6;
+  --bg:#F4F6FA;--white:#FFFFFF;
+  --text:#18202E;--text2:#44526A;--text3:#6B7A90;
+  --radius:8px;--radius-lg:14px;
+  --font:'Inter',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+.app{display:grid;grid-template-columns:260px 1fr;grid-template-rows:56px 1fr;height:100vh;overflow:hidden}
+.topbar{grid-column:1/-1;background:var(--navy);display:flex;align-items:center;padding:0 20px;gap:14px}
+.logo-mark{width:32px;height:32px;background:var(--teal);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:18px;height:18px}
+.app-name{font-size:15px;font-weight:600;color:#fff;letter-spacing:-0.01em}
+.app-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-left:auto}
+.mode-pills{display:flex;gap:6px;margin-left:auto}
+.mode-pill{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);background:transparent;transition:all .15s;font-family:var(--font)}
+.mode-pill.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.sidebar{background:var(--white);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;padding:16px 0}
+.main{overflow-y:auto;scroll-behavior:smooth}
+.sb-section{padding:0 12px;margin-bottom:4px}
+.sb-label{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;padding:8px 6px 4px}
+.sb-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:8px 10px;border-radius:var(--radius);display:flex;align-items:center;gap:9px;font-family:var(--font);font-size:13px;color:var(--text2);transition:all .12s}
+.sb-btn:hover{background:var(--bg)}
+.sb-btn.active{background:var(--teal-pale);color:var(--teal);font-weight:500}
+.sb-btn.active .sb-icon{background:var(--teal);color:#fff}
+.sb-icon{width:24px;height:24px;border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;color:var(--slate);transition:all .12s}
+.sb-divider{height:1px;background:var(--border);margin:10px 12px}
+.sb-footer{margin-top:auto;padding:14px 16px;font-size:11px;color:var(--text3);line-height:1.7;border-top:1px solid var(--border)}
+.steps-nav{display:flex;border-bottom:1px solid var(--border);background:var(--white);position:sticky;top:0;z-index:10}
+.step-tab{flex:1;padding:12px 6px;text-align:center;font-size:11px;font-weight:500;color:var(--text3);border:none;border-bottom:2px solid transparent;cursor:pointer;background:none;font-family:var(--font);transition:all .13s}
+.step-tab:hover{color:var(--navy);background:var(--bg)}
+.step-tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}
+.step-n{display:block;font-size:20px;font-weight:600;margin-bottom:1px}
+.panel{display:none;padding:24px 28px 48px}
+.panel.active{display:block}
+.sec-head{font-size:16px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.sec-sub{font-size:13px;color:var(--text3);margin-bottom:20px}
+.mode-hero{border-radius:var(--radius-lg);padding:24px 28px;margin-bottom:24px;display:flex;gap:20px;align-items:flex-start}
+.mode-hero.inv{background:linear-gradient(135deg,#0F2040 0%,#1A3260 100%)}
+.mode-hero.gen{background:linear-gradient(135deg,#0B3D35 0%,#1A6B5A 100%)}
+.mh-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mh-icon.inv{background:rgba(61,82,176,0.3)}
+.mh-icon.gen{background:rgba(255,255,255,0.12)}
+.mh-title{font-size:16px;font-weight:600;color:#fff;margin-bottom:4px}
+.mh-desc{font-size:13px;color:rgba(255,255,255,0.65);line-height:1.65;max-width:480px}
+.tmpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.tmpl-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:all .14s}
+.tmpl-card:hover{border-color:var(--teal)}
+.tmpl-card.sel{border-color:var(--teal);background:var(--teal-pale)}
+.tc-icon{font-size:24px;margin-bottom:8px}
+.tc-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.tc-desc{font-size:12px;color:var(--text3);line-height:1.55}
+.code-box{background:#0F1C2E;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:18px}
+.cb-header{padding:8px 14px;background:rgba(0,0,0,0.25);display:flex;align-items:center;gap:6px}
+.cb-dot{width:9px;height:9px;border-radius:50%}
+.cb-fname{font-size:11px;color:rgba(255,255,255,0.4);margin-left:4px;font-family:var(--mono)}
+.cb-body{padding:16px 20px;font-family:var(--mono);font-size:12px;color:#A8C8E8;line-height:1.9;max-height:300px;overflow-y:auto;white-space:pre-wrap}
+.input-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;width:fit-content}
+.itab{padding:8px 18px;font-size:12px;font-weight:500;cursor:pointer;background:var(--white);color:var(--text2);border:none;font-family:var(--font);transition:all .12s}
+.itab.active{background:var(--navy);color:#fff}
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius-lg);padding:36px 24px;text-align:center;cursor:pointer;transition:all .18s;background:var(--white);position:relative;margin-bottom:14px}
+.upload-zone:hover,.upload-zone.dov{border-color:var(--teal);background:var(--teal-pale)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uz-icon{font-size:32px;margin-bottom:8px;display:block}
+.uz-title{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.uz-sub{font-size:12px;color:var(--text3)}
+.paste-area{width:100%;min-height:180px;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:14px;font-family:var(--mono);font-size:12px;color:var(--text);background:var(--white);resize:vertical;transition:border-color .12s;line-height:1.7}
+.paste-area:focus{outline:none;border-color:var(--teal)}
+.file-chip{display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:7px;font-size:13px}
+.fc-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-ok{color:var(--green);font-size:11px;font-weight:500}
+.fc-err{color:var(--red);font-size:11px}
+.fc-rm{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;line-height:1;padding:0}
+.fc-rm:hover{color:var(--red)}
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:18px;background:var(--white)}
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{background:var(--navy);color:#fff;padding:8px 12px;text-align:left;font-weight:500;white-space:nowrap}
+.data-table td{padding:6px 12px;border-bottom:1px solid var(--border);color:var(--text2);white-space:nowrap}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg)}
+.data-table .num{text-align:right;font-family:var(--mono)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.field-group{margin-bottom:14px}
+.field-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block}
+.req{color:var(--red);margin-left:2px}
+.field-input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font);font-size:13px;color:var(--text);background:var(--white);transition:border-color .12s}
+.field-input:focus{outline:none;border-color:var(--teal)}
+textarea.field-input{resize:vertical;min-height:64px;line-height:1.55}
+select.field-input{cursor:pointer}
+.col-selector{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.col-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);color:var(--text2);background:var(--white);transition:all .12s;display:flex;align-items:center;gap:5px}
+.col-chip:hover{border-color:var(--teal)}
+.col-chip.sel{background:var(--indigo-pale);border-color:var(--indigo);color:var(--indigo)}
+.col-chip .ct{font-size:10px;color:var(--text3)}
+.col-chip.sel .ct{color:var(--indigo)}
+.btn-primary{padding:11px 24px;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s}
+.btn-primary:hover{background:var(--navy2)}
+.btn-primary:disabled{background:var(--slate-lt);cursor:not-allowed}
+.btn-sec{padding:9px 18px;background:var(--white);color:var(--text2);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .12s}
+.btn-sec:hover{border-color:var(--navy);color:var(--navy)}
+.btn-teal{padding:9px 18px;background:var(--teal-pale);color:var(--teal);border:1px solid rgba(26,140,122,.25);border-radius:var(--radius);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .12s}
+.btn-teal:hover{background:var(--teal);color:#fff}
+.btn-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;display:none}
+.alert.err{background:var(--red-pale);border:1px solid #FBBABA;color:var(--red);display:block}
+.alert.ok{background:var(--green-pale);border:1px solid rgba(31,122,74,.25);color:var(--green);display:block}
+.alert.info{background:var(--indigo-pale);border:1px solid rgba(61,82,176,.2);color:var(--indigo);display:block}
+.loading-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px;text-align:center}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog-bar{width:100%;height:4px;background:var(--border);border-radius:2px;margin-top:18px;overflow:hidden}
+.prog-fill{height:100%;background:var(--teal);border-radius:2px;transition:width .35s ease}
+.res-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.res-title{font-size:18px;font-weight:600;color:var(--navy);flex:1}
+.exp-btns{display:flex;gap:7px;flex-wrap:wrap}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.sc-label{font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.sc-value{font-size:22px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.2}
+.sc-unit{font-size:12px;color:var(--slate);margin-top:2px}
+.res-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:16px;overflow:hidden}
+.rc-head{padding:13px 18px;background:var(--navy);display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.rc-head:hover{background:var(--navy2)}
+.rc-badge{background:rgba(255,255,255,0.15);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;font-family:var(--mono)}
+.rc-title{font-size:13px;font-weight:600;color:#fff;flex:1}
+.rc-toggle{color:rgba(255,255,255,.55);font-size:14px;transition:transform .18s}
+.res-card.col .rc-toggle{transform:rotate(-90deg)}
+.rc-body{padding:20px;display:block}
+.res-card.col .rc-body{display:none}
+.ac{font-size:13px;line-height:1.8;color:var(--text)}
+.ac h4{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--slate);margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--border)}
+.ac h4:first-child{border-top:none;padding-top:0;margin-top:0}
+.ac p{margin-bottom:12px}
+.ac ul{margin:0 0 12px 18px}
+.ac li{margin-bottom:5px}
+.sig{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;margin:2px}
+.sig.yes{background:var(--green-pale);color:var(--green);border:1px solid rgba(31,122,74,.2)}
+.sig.no{background:var(--amber-pale);color:var(--amber);border:1px solid rgba(184,110,0,.2)}
+.sig.neu{background:var(--bg);color:var(--slate);border:1px solid var(--border)}
+.val-pill{display:inline-block;background:var(--indigo-pale);color:var(--indigo);padding:2px 9px;border-radius:4px;font-family:var(--mono);font-size:12px;font-weight:500;margin:2px}
+.interpret{background:var(--teal-pale);border-left:3px solid var(--teal);padding:10px 14px;border-radius:0 var(--radius) var(--radius) 0;font-size:13px;color:var(--text2);margin:12px 0;line-height:1.65}
+.likert-bar{margin-bottom:12px}
+.lb-label{font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:500}
+.lb-track{height:18px;background:var(--bg);border-radius:4px;overflow:hidden;display:flex}
+.lb-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600;transition:width .4s}
+.corr-wrap{overflow-x:auto;margin-bottom:14px}
+.corr-table{border-collapse:collapse;font-size:11px}
+.corr-table th,.corr-table td{padding:6px 10px;border:1px solid var(--border);text-align:center;white-space:nowrap}
+.corr-table th{background:var(--navy);color:#fff;font-weight:500}
+.corr-table .diag{background:var(--bg);color:var(--text3)}
+.cpos{background:#E6F5F2;color:#0B5E50}
+.cneg{background:#FEF0F0;color:#8B1E1E}
+.cneu{background:var(--bg);color:var(--text3)}
+.chart-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.chart-title{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+canvas{max-height:260px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52vh;text-align:center;padding:40px}
+.empty-icon{font-size:48px;margin-bottom:14px;opacity:.3}
+.empty-title{font-size:18px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--text3);max-width:340px;line-height:1.75}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.rule-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.rule-title{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.rule-desc{font-size:12px;color:var(--text3);line-height:1.55}
+.dl-btn{padding:8px 16px;background:rgba(255,255,255,0.12);color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:var(--radius);font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .12s;margin-top:14px}
+.dl-btn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
+@media print{
+  .topbar,.sidebar,.steps-nav,.panel:not(.active),.exp-btns,.btn-primary,.btn-sec,.btn-teal{display:none!important}
+  .app{display:block;height:auto}
+  .panel{display:block!important;padding:0}
+  .res-card.col .rc-body{display:block!important}
+}
+@media(max-width:700px){
+  .app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}
+  .sidebar{display:none}
+  .tmpl-grid,.field-row,.rules-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="logo-mark">
+    <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="10" width="3" height="7" rx="1.5" fill="white"/>
+      <rect x="6" y="6" width="3" height="11" rx="1.5" fill="white"/>
+      <rect x="11" y="2" width="3" height="15" rx="1.5" fill="white"/>
+      <rect x="16" y="8" width="1.5" height="9" rx=".75" fill="rgba(255,255,255,.4)"/>
+    </svg>
+  </div>
+  <span class="app-name">AnalisisCuant</span>
+  <div class="mode-pills">
+    <button class="mode-pill active" id="mpInv" onclick="setMode('inv')">🔬 Investigación</button>
+    <button class="mode-pill" id="mpGen" onclick="setMode('gen')">📊 Datos generales</button>
+  </div>
+  <span class="app-sub">Análisis cuantitativo · Sin backend · 100% local</span>
+</header>
+<aside class="sidebar">
+  <div class="sb-section">
+    <div class="sb-label">Flujo de trabajo</div>
+    <button class="sb-btn active" id="sbStep0" onclick="goStep(0)"><span class="sb-icon">📋</span>Plantilla de datos</button>
+    <button class="sb-btn" id="sbStep1" onclick="goStep(1)"><span class="sb-icon">⬆</span>Cargar datos</button>
+    <button class="sb-btn" id="sbStep2" onclick="goStep(2)"><span class="sb-icon">⚙</span>Configuración</button>
+    <button class="sb-btn" id="sbStep3" onclick="goStep(3)"><span class="sb-icon">📈</span>Resultados</button>
+  </div>
+  <div class="sb-divider"></div>
+  <div class="sb-section" id="sidebarSections" style="display:none">
+    <div class="sb-label">Secciones del informe</div>
+    <button class="sb-btn" onclick="scrollSec('s-desc')"><span class="sb-icon" style="font-size:10px">E1</span>Estadística descriptiva</button>
+    <button class="sb-btn" onclick="scrollSec('s-dist')"><span class="sb-icon" style="font-size:10px">E2</span>Distribución</button>
+    <button class="sb-btn" onclick="scrollSec('s-corr')"><span class="sb-icon" style="font-size:10px">E3</span>Correlaciones</button>
+    <button class="sb-btn" onclick="scrollSec('s-inf')"><span class="sb-icon" style="font-size:10px">E4</span>Pruebas inferenciales</button>
+    <button class="sb-btn" id="sb-likert-btn" onclick="scrollSec('s-lik')" style="display:none"><span class="sb-icon" style="font-size:10px">E5</span>Escala Likert</button>
+    <button class="sb-btn" id="sb-fact-btn" onclick="scrollSec('s-fact')" style="display:none"><span class="sb-icon" style="font-size:10px">E6</span>Regresión</button>
+    <button class="sb-btn" onclick="scrollSec('s-conc')"><span class="sb-icon" style="font-size:10px">E7</span>Conclusiones</button>
+  </div>
+  <div class="sb-footer">
+    Procesamiento 100% local.<br>Tus datos nunca salen del navegador.<br><br>
+    <span style="color:var(--teal);font-weight:500">v1.0 · ES/EN</span>
+  </div>
+</aside>
+<main class="main" id="mainEl">
+  <nav class="steps-nav">
+    <button class="step-tab active" id="tab0" onclick="goStep(0)"><span class="step-n">1</span>Plantilla</button>
+    <button class="step-tab" id="tab1" onclick="goStep(1)"><span class="step-n">2</span>Datos</button>
+    <button class="step-tab" id="tab2" onclick="goStep(2)"><span class="step-n">3</span>Config.</button>
+    <button class="step-tab" id="tab3" onclick="goStep(3)"><span class="step-n">4</span>Análisis</button>
+  </nav>
+  <div class="panel active" id="panel0">
+    <div class="mode-hero inv" id="heroInv">
+      <div class="mh-icon inv">🔬</div>
+      <div>
+        <div class="mh-title">Modo Investigación</div>
+        <div class="mh-desc">Estadística descriptiva e inferencial completa: pruebas t, chi-cuadrado, ANOVA, correlaciones, regresión, normalidad, escalas Likert e índices para artículos y tesis.</div>
+        <button class="dl-btn" onclick="downloadTemplate()">⬇ Descargar plantilla para este modo</button>
+      </div>
+    </div>
+    <div class="mode-hero gen" id="heroGen" style="display:none">
+      <div class="mh-icon gen">📊</div>
+      <div>
+        <div class="mh-title">Modo Datos generales</div>
+        <div class="mh-desc">Resúmenes ejecutivos, tablas de frecuencia, gráficas descriptivas y tendencias para reportes institucionales, empresariales o de gestión.</div>
+        <button class="dl-btn" onclick="downloadTemplate()">⬇ Descargar plantilla para este modo</button>
+      </div>
+    </div>
+    <div class="sec-head">Selecciona el tipo de datos</div>
+    <p class="sec-sub">La plantilla descargada se adapta al tipo seleccionado.</p>
+    <div class="tmpl-grid" id="invTemplates">
+      <div class="tmpl-card sel" id="tc-likert" onclick="selTemplate('likert')">
+        <div class="tc-icon">📋</div>
+        <div class="tc-title">Escala Likert / Encuesta</div>
+        <div class="tc-desc">Instrumentos de medición con ítems de 1–5 o 1–7. Incluye cálculo de alfa de Cronbach e índices por dimensión.</div>
+      </div>
+      <div class="tmpl-card" id="tc-grupos" onclick="selTemplate('grupos')">
+        <div class="tc-icon">👥</div>
+        <div class="tc-title">Comparación de grupos</div>
+        <div class="tc-desc">Variables continuas por grupo o condición. Para pruebas t, ANOVA y Mann-Whitney.</div>
+      </div>
+      <div class="tmpl-card" id="tc-continua" onclick="selTemplate('continua')">
+        <div class="tc-icon">📉</div>
+        <div class="tc-title">Variables continuas</div>
+        <div class="tc-desc">Múltiples variables numéricas para correlación, regresión y análisis factorial básico.</div>
+      </div>
+      <div class="tmpl-card" id="tc-categorica" onclick="selTemplate('categorica')">
+        <div class="tc-icon">🏷</div>
+        <div class="tc-title">Variables categóricas</div>
+        <div class="tc-desc">Frecuencias, tablas cruzadas y prueba chi-cuadrado para datos nominales u ordinales.</div>
+      </div>
+    </div>
+    <div class="tmpl-grid" id="genTemplates" style="display:none">
+      <div class="tmpl-card sel" id="tc-reporte" onclick="selTemplate('reporte')">
+        <div class="tc-icon">📑</div>
+        <div class="tc-title">Indicadores de gestión</div>
+        <div class="tc-desc">KPIs, metas vs. resultados, variación porcentual. Para reportes de seguimiento institucional o empresarial.</div>
+      </div>
+      <div class="tmpl-card" id="tc-ventas" onclick="selTemplate('ventas')">
+        <div class="tc-icon">📦</div>
+        <div class="tc-title">Series / Tendencias</div>
+        <div class="tc-desc">Datos por período (mes, trimestre, año). Tendencia, variación y proyección simple.</div>
+      </div>
+      <div class="tmpl-card" id="tc-frecuencias" onclick="selTemplate('frecuencias')">
+        <div class="tc-icon">📊</div>
+        <div class="tc-title">Frecuencias y conteos</div>
+        <div class="tc-desc">Distribución de respuestas, categorías o eventos. Porcentajes y gráfica de barras.</div>
+      </div>
+      <div class="tmpl-card" id="tc-cruzado" onclick="selTemplate('cruzado')">
+        <div class="tc-icon">🔀</div>
+        <div class="tc-title">Tabla cruzada</div>
+        <div class="tc-desc">Relación entre dos variables categóricas con frecuencias absolutas y relativas.</div>
+      </div>
+    </div>
+    <div class="sec-head" style="margin-bottom:10px">Vista previa de la plantilla</div>
+    <div class="code-box">
+      <div class="cb-header">
+        <div class="cb-dot" style="background:#FF5F57"></div>
+        <div class="cb-dot" style="background:#FEBC2E"></div>
+        <div class="cb-dot" style="background:#28C840"></div>
+        <span class="cb-fname" id="previewFname">plantilla-likert.csv</span>
+      </div>
+      <div class="cb-body" id="previewBody"></div>
+    </div>
+    <div class="sec-head" style="margin-bottom:10px">Reglas del archivo</div>
+    <div class="rules-grid" id="rulesGrid"></div>
+    <button class="btn-primary" onclick="downloadTemplate()">⬇ Descargar plantilla y continuar →</button>
+  </div>
+  <div class="panel" id="panel1">
+    <div class="sec-head">Cargar datos</div>
+    <p class="sec-sub">Sube un archivo CSV, TXT, TSV o Excel (XLSX/XLS), o pega los datos directamente. La codificación se detecta automáticamente.</p>
+    <div class="input-tabs">
+      <button class="itab active" id="itab-file" onclick="setInputTab('file')">⬆ Subir archivo</button>
+      <button class="itab" id="itab-paste" onclick="setInputTab('paste')">✏ Pegar datos</button>
+    </div>
+    <div id="pane-file">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" multiple accept=".csv,.txt,.tsv,.xlsx,.xls" onchange="handleFiles(this.files)">
+        <span class="uz-icon">📂</span>
+        <div class="uz-title">Arrastra el archivo aquí</div>
+        <div class="uz-sub">O haz clic para seleccionar · CSV, TXT, TSV o Excel (XLSX/XLS)</div>
+      </div>
+      <div id="filesList"></div>
+    </div>
+    <div id="pane-paste" style="display:none">
+      <p style="font-size:12px;color:var(--text3);margin-bottom:8px">Primera fila = encabezados de columnas. Separa con coma, punto y coma o tabulación.</p>
+      <textarea class="paste-area" id="pasteArea" placeholder="variable1,variable2,variable3&#10;4,5,3&#10;3,4,5&#10;5,5,4&#10;2,3,4" onchange="parsePaste()" oninput="parsePaste()"></textarea>
+    </div>
+    <div id="alertBox1" class="alert"></div>
+    <div id="previewSection" style="display:none">
+      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Vista previa de datos — <span id="previewCount"></span></div>
+      <div class="table-wrap"><table class="data-table" id="previewTable"></table></div>
+      <div id="colTypes" style="font-size:12px;color:var(--text3);margin-bottom:14px"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-sec" onclick="goStep(0)">← Plantilla</button>
+      <button class="btn-primary" id="btnNext1" onclick="goStep(2)" disabled>Continuar →</button>
+    </div>
+  </div>
+  <div class="panel" id="panel2">
+    <div class="sec-head">Configuración del análisis</div>
+    <p class="sec-sub">Selecciona las variables a analizar y describe tu investigación.</p>
+    <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Variables detectadas</div>
+    <div class="col-selector" id="colSelector"></div>
+    <div id="invConfig">
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Variable de agrupación (para pruebas t / ANOVA)</label>
+          <select class="field-input" id="groupVar"><option value="">— Ninguna —</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tipo de escala Likert</label>
+          <select class="field-input" id="likertScale">
+            <option value="0">— No aplica —</option>
+            <option value="5">1 a 5 (muy en desacuerdo → muy de acuerdo)</option>
+            <option value="7">1 a 7</option>
+            <option value="4">1 a 4</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Nivel de significancia (α)</label>
+          <select class="field-input" id="alphaLevel">
+            <option value="0.05">0.05 (estándar)</option>
+            <option value="0.01">0.01 (estricto)</option>
+            <option value="0.10">0.10 (exploratorio)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Prueba inferencial principal</label>
+          <select class="field-input" id="mainTest">
+            <option value="auto">Automática según los datos</option>
+            <option value="t">Prueba t de Student</option>
+            <option value="mann">Mann-Whitney U</option>
+            <option value="anova">ANOVA de un factor</option>
+            <option value="chi">Chi-cuadrado</option>
+            <option value="corr">Solo correlaciones</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Título del estudio<span class="req">*</span></label>
+          <input class="field-input" id="studyTitle" placeholder="Percepción de calidad del servicio en estudiantes universitarios">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Institución / Programa</label>
+          <input class="field-input" id="studyInst" placeholder="Fundación Universitaria del Área Andina">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Hipótesis o pregunta de investigación</label>
+        <textarea class="field-input" id="studyHyp" placeholder="H1: Existe una diferencia significativa en la percepción de calidad según el campus de los estudiantes."></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Número de participantes / casos</label>
+          <input class="field-input" id="studyN" type="number" placeholder="120">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Técnica de muestreo</label>
+          <input class="field-input" id="studySampling" placeholder="Muestreo aleatorio estratificado">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Observaciones metodológicas</label>
+        <textarea class="field-input" id="studyNotes" placeholder="Instrumento validado por juicio de expertos. Aplicado entre enero y marzo de 2025."></textarea>
+      </div>
+    </div>
+    <div id="genConfig" style="display:none">
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Título del reporte<span class="req">*</span></label>
+          <input class="field-input" id="repTitle" placeholder="Informe de indicadores académicos 2025-I">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Área / Dependencia</label>
+          <input class="field-input" id="repArea" placeholder="Vicerrectoría Académica — Areandina">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Período o contexto de los datos</label>
+        <input class="field-input" id="repPeriod" placeholder="Primer semestre 2025 · Sede Pereira">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Objetivo del reporte</label>
+        <textarea class="field-input" id="repObj" placeholder="Evaluar el comportamiento de los indicadores de matrícula y retención durante el período..."></textarea>
+      </div>
+    </div>
+    <div id="alertBox2" class="alert"></div>
+    <div class="btn-row">
+      <button class="btn-sec" onclick="goStep(1)">← Datos</button>
+      <button class="btn-primary" onclick="runAnalysis()">⚙ Ejecutar análisis</button>
+    </div>
+  </div>
+  <div class="panel" id="panel3">
+    <div class="empty" id="emptyState">
+      <div class="empty-icon">📊</div>
+      <div class="empty-title">Los resultados aparecerán aquí</div>
+      <div class="empty-sub">Completa los pasos anteriores y ejecuta el análisis para ver el informe estadístico completo.</div>
+    </div>
+    <div id="resultsArea" style="display:none">
+      <div class="res-header">
+        <div class="res-title" id="resTitle">Informe de análisis cuantitativo</div>
+        <div class="exp-btns">
+          <button class="btn-sec" onclick="exportHTML('es')">📄 HTML (ES)</button>
+          <button class="btn-sec" onclick="exportHTML('en')">📄 HTML (EN)</button>
+          <button class="btn-sec" onclick="exportTXT()">📝 TXT</button>
+          <button class="btn-sec" onclick="window.print()">🖨</button>
+          <button class="btn-teal" onclick="resetAll()">+ Nuevo</button>
+        </div>
+      </div>
+      <div id="resultsContainer"></div>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+// ══ STATE ══
+let MODE = 'inv';
+let TMPL = 'likert';
+let rawData = [];
+let headers = [];
+let numericCols = [];
+let selectedCols = [];
+let charts = [];
+
+// ══ MODE ══
+function setMode(m) {
+  MODE = m;
+  document.getElementById('mpInv').classList.toggle('active', m==='inv');
+  document.getElementById('mpGen').classList.toggle('active', m==='gen');
+  document.getElementById('heroInv').style.display = m==='inv'?'flex':'none';
+  document.getElementById('heroGen').style.display = m==='gen'?'flex':'none';
+  document.getElementById('invTemplates').style.display = m==='inv'?'grid':'none';
+  document.getElementById('genTemplates').style.display = m==='gen'?'grid':'none';
+  document.getElementById('invConfig').style.display = m==='inv'?'block':'none';
+  document.getElementById('genConfig').style.display = m==='gen'?'block':'none';
+  TMPL = m==='inv'?'likert':'reporte';
+  document.querySelectorAll('#invTemplates .tmpl-card,#genTemplates .tmpl-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('tc-'+(m==='inv'?'likert':'reporte'))?.classList.add('sel');
+  renderPreview();
+}
+
+// ══ TEMPLATES ══
+const TEMPLATES = {
+  likert:{
+    fname:'plantilla-likert.csv',
+    rules:[
+      ['Primera fila = encabezados','Cada columna es un ítem. Ejemplo: "item1, item2, item3" o "P1, P2, P3".'],
+      ['Valores de 1 a 5 (o 1 a 7)','Solo números enteros. Sin texto, sin celdas vacías.'],
+      ['Columna de grupo (opcional)','Agrega una columna "grupo" con etiquetas como "A","B" para comparar.'],
+      ['Un participante por fila','Cada fila es la respuesta completa de un participante.'],
+    ],
+    content:`# Plantilla: Escala Likert / Encuesta\n# Instrucciones: reemplaza los datos de ejemplo con los tuyos.\n# Primera fila = nombres de las variables. Una fila por participante.\n\nid,grupo,item1,item2,item3,item4,item5,item6,item7,item8\n1,A,4,5,3,4,5,4,3,4\n2,A,5,5,4,5,5,5,4,5\n3,B,3,3,4,3,2,3,4,3\n4,B,2,2,3,2,3,2,3,2\n5,A,4,4,5,4,4,4,5,4\n6,B,3,4,3,4,3,3,3,4\n7,A,5,5,5,5,5,5,5,5\n8,B,2,3,2,3,2,2,2,3`
+  },
+  grupos:{
+    fname:'plantilla-grupos.csv',
+    rules:[
+      ['Una columna "grupo"','Contiene la etiqueta de cada grupo. Ejemplo: "control","experimental".'],
+      ['Variables continuas','Las demás columnas son numéricas (puntuaciones, tiempos, medidas).'],
+      ['Sin texto en celdas numéricas','Solo números decimales. Punto como separador decimal.'],
+      ['Mínimo 20 filas recomendadas','Para que las pruebas inferenciales sean válidas.'],
+    ],
+    content:`# Plantilla: Comparación de grupos\n\nid,grupo,puntaje,tiempo,nota\n1,control,65.2,18.4,3.8\n2,control,70.1,16.2,4.0\n3,experimental,82.3,14.1,4.5\n4,experimental,79.8,15.0,4.3\n5,control,58.4,20.3,3.5\n6,experimental,88.1,12.8,4.7\n7,control,63.9,19.1,3.7\n8,experimental,85.4,13.5,4.6`
+  },
+  continua:{
+    fname:'plantilla-continua.csv',
+    rules:[
+      ['Solo columnas numéricas','Para correlación y regresión, todas las variables deben ser numéricas.'],
+      ['Sin valores faltantes','Completa los datos o usa 0 solo si tiene sentido metodológico.'],
+      ['Encabezados descriptivos','Usa nombres cortos pero claros: "ingreso_mensual", "edad", "años_exp".'],
+      ['Mínimo 30 casos','Para correlación y regresión se recomienda n ≥ 30.'],
+    ],
+    content:`# Plantilla: Variables continuas / Correlación / Regresión\n\nid,edad,ingresos,satisfaccion,años_exp,productividad\n1,28,1800000,4.2,3,72\n2,35,2400000,3.8,8,68\n3,42,3100000,4.5,15,85\n4,31,2100000,3.5,5,65\n5,29,1950000,4.0,4,71\n6,48,3800000,4.8,20,91\n7,26,1700000,3.2,2,60\n8,39,2900000,4.3,12,82`
+  },
+  categorica:{
+    fname:'plantilla-categorica.csv',
+    rules:[
+      ['Variables de texto o números enteros','Para tablas de frecuencia y chi-cuadrado.'],
+      ['Columna "variable1" y "variable2"','Para tabla cruzada necesitas exactamente dos variables categóricas.'],
+      ['Sin espacios extra en las categorías','Escribe las etiquetas exactamente igual en todas las filas.'],
+      ['Una observación por fila','Cada fila es un caso o registro.'],
+    ],
+    content:`# Plantilla: Variables categóricas\n\nid,sede,programa,genero,estrato\n1,Bogotá,Medicina,F,3\n2,Pereira,Enfermería,M,2\n3,Bogotá,Odontología,F,4\n4,Bogotá,Medicina,M,3\n5,Pereira,Medicina,F,2\n6,Pereira,Enfermería,F,3\n7,Bogotá,Odontología,M,4\n8,Pereira,Medicina,M,2`
+  },
+  reporte:{
+    fname:'plantilla-indicadores.csv',
+    rules:[
+      ['Columna de periodo o categoría','Primera columna: mes, año, sede, área, etc.'],
+      ['Columnas de indicadores numéricos','Cada indicador en su propia columna. Usa punto como decimal.'],
+      ['Sin fórmulas ni totales en el CSV','El sistema calcula totales y variaciones automáticamente.'],
+      ['Hasta 12 filas recomendadas','Para informes mensuales, un año completo es ideal.'],
+    ],
+    content:`# Plantilla: Indicadores de gestión / Reporte\n\nperiodo,matriculas,retención,deserción,graduados,ingresos_mm\nEne-2025,1250,88.2,11.8,42,840\nFeb-2025,1248,87.5,12.5,18,838\nMar-2025,1301,89.1,10.9,25,892\nAbr-2025,1289,88.8,11.2,31,876\nMay-2025,1312,90.2,9.8,29,905\nJun-2025,1298,89.5,10.5,87,894`
+  },
+  ventas:{
+    fname:'plantilla-series.csv',
+    rules:[
+      ['Columna de periodo en orden cronológico','Ene, Feb,... o T1, T2... o 2023, 2024...'],
+      ['Columnas de métricas numéricas','Ventas, unidades, tasa, índice — todas numéricas.'],
+      ['Sin celdas fusionadas','Un valor por celda, sin subtotales intermedios.'],
+      ['Al menos 6 períodos','Para que la tendencia tenga sentido estadístico.'],
+    ],
+    content:`# Plantilla: Series de tiempo / Tendencias\n\nperiodo,valor_actual,meta,variacion_pct\nT1-2024,4250,4000,6.25\nT2-2024,4580,4200,9.05\nT3-2024,4310,4400,-2.05\nT4-2024,5020,4600,9.13\nT1-2025,4890,4800,1.88\nT2-2025,5240,5000,4.80`
+  },
+  frecuencias:{
+    fname:'plantilla-frecuencias.csv',
+    rules:[
+      ['Columna de categoría','Nombre de cada categoría o respuesta posible.'],
+      ['Columna de frecuencia','Número de casos o conteo por categoría.'],
+      ['Sin encabezado de totales','No incluyas una fila "Total" al final.'],
+      ['Etiquetas exactas','Las categorías deben estar escritas igual en todas las filas.'],
+    ],
+    content:`# Plantilla: Frecuencias y conteos\n\ncategoria,frecuencia\nMuy satisfecho,42\nSatisfecho,61\nNeutral,28\nInsatisfecho,14\nMuy insatisfecho,5`
+  },
+  cruzado:{
+    fname:'plantilla-cruzada.csv',
+    rules:[
+      ['Dos columnas categóricas','"var1" y "var2" — son las dos variables a cruzar.'],
+      ['Una observación por fila','No ingreses ya la tabla cruzada, sino los datos crudos.'],
+      ['Categorías consistentes','Escribe las etiquetas exactamente igual en cada fila.'],
+      ['Mínimo 20 observaciones','Para que el chi-cuadrado sea válido.'],
+    ],
+    content:`# Plantilla: Tabla cruzada\n\nid,var1,var2\n1,Sede A,Satisfecho\n2,Sede B,Insatisfecho\n3,Sede A,Satisfecho\n4,Sede A,Neutral\n5,Sede B,Satisfecho\n6,Sede B,Neutral\n7,Sede A,Insatisfecho\n8,Sede B,Satisfecho`
+  }
+};
+
+function selTemplate(t) {
+  TMPL = t;
+  document.querySelectorAll('.tmpl-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('tc-'+t)?.classList.add('sel');
+  renderPreview();
+}
+
+function renderPreview() {
+  const t = TEMPLATES[TMPL];
+  if(!t) return;
+  document.getElementById('previewFname').textContent = t.fname;
+  document.getElementById('previewBody').textContent = t.content;
+  document.getElementById('rulesGrid').innerHTML = t.rules.map(([title,desc])=>`
+    <div class="rule-item">
+      <div class="rule-title">✓ ${title}</div>
+      <div class="rule-desc">${desc}</div>
+    </div>`).join('');
+}
+
+function downloadTemplate() {
+  const t = TEMPLATES[TMPL];
+  if(!t) return;
+  // BOM al inicio para que Excel abra el CSV con UTF-8 y no rompa las tildes
+  const clean = t.content.replace(/^#[^\n]+\n/gm,'').trim();
+  const blob = new Blob(['\uFEFF'+clean], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = t.fname; a.click();
+}
+
+// ══ NAVIGATION ══
+function goStep(n) {
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.step-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  ['sbStep0','sbStep1','sbStep2','sbStep3'].forEach((id,i)=>document.getElementById(id)?.classList.toggle('active',i===n));
+  document.getElementById('mainEl').scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('sidebarSections').style.display = n===3 ? 'block' : 'none';
+}
+
+function scrollSec(id) {
+  goStep(3);
+  setTimeout(()=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },200);
+}
+
+// ══ INPUT TABS ══
+function setInputTab(t) {
+  document.getElementById('itab-file').classList.toggle('active',t==='file');
+  document.getElementById('itab-paste').classList.toggle('active',t==='paste');
+  document.getElementById('pane-file').style.display = t==='file'?'block':'none';
+  document.getElementById('pane-paste').style.display = t==='paste'?'block':'none';
+}
+
+// ══ FILE HANDLING ══
+const uz = document.getElementById('uploadZone');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('dov')});
+uz.addEventListener('dragleave',()=>uz.classList.remove('dov'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('dov');handleFiles(e.dataTransfer.files)});
+
+// ── Limpieza universal de celdas: normaliza NBSP, espacios de ancho cero,
+//    colapsa espacios repetidos y recorta. Convierte números a texto.
+function cleanCell(v){
+  if(v===null||v===undefined) return '';
+  let s = (typeof v==='number') ? String(v) : String(v);
+  s = s.replace(/\u00A0/g,' ')              // espacio duro → espacio normal
+       .replace(/[\u200B-\u200D\uFEFF]/g,'') // espacios de ancho cero / BOM
+       .replace(/\s+/g,' ')                  // colapsa espacios/tabs/saltos
+       .trim();
+  return s;
+}
+
+// ── Evita colisiones cuando hay encabezados repetidos o vacíos
+function dedupeHeaders(arr){
+  const seen={};
+  return arr.map((h,i)=>{
+    let base = h && h.trim() ? h.trim() : ('columna_'+(i+1));
+    let name = base, k = 1;
+    while(seen[name]){ k++; name = base+'_'+k; }
+    seen[name] = 1;
+    return name;
+  });
+}
+
+// ── Detección de codificación: BOM → UTF-8 estricto → Windows-1252 (fallback)
+function decodeBuffer(buf){
+  const bytes = new Uint8Array(buf);
+  if(bytes.length>=3 && bytes[0]===0xEF && bytes[1]===0xBB && bytes[2]===0xBF)
+    return new TextDecoder('utf-8').decode(bytes.subarray(3));
+  if(bytes.length>=2 && bytes[0]===0xFF && bytes[1]===0xFE)
+    return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+  if(bytes.length>=2 && bytes[0]===0xFE && bytes[1]===0xFF)
+    return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+  try{
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  }catch(e){
+    try{ return new TextDecoder('windows-1252').decode(bytes); }
+    catch(e2){ return new TextDecoder('iso-8859-1').decode(bytes); }
+  }
+}
+
+// ── Parser CSV/TSV real: respeta comillas y saltos de línea dentro de campos
+function parseDelimited(text, sep){
+  const rows=[]; let row=[]; let cur=''; let q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){
+      if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
+      else cur+=ch;
+    } else {
+      if(ch==='"') q=true;
+      else if(ch===sep){ row.push(cur); cur=''; }
+      else if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+      else if(ch==='\r'){ /* ignorar; \r\n se maneja con \n */ }
+      else cur+=ch;
+    }
+  }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+async function handleFiles(files) {
+  const f = files[0]; if(!f) return;
+  const name = (f.name||'').toLowerCase();
+  try{
+    if(name.endsWith('.xlsx')||name.endsWith('.xls')){
+      if(typeof XLSX==='undefined'){ showAlert('alertBox1','La librería de Excel aún se está cargando. Espera un momento y vuelve a intentar.','err'); return; }
+      const buf = await f.arrayBuffer();
+      const wb = XLSX.read(buf,{type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XLSX.utils.sheet_to_json(ws,{header:1,defval:'',blankrows:false,raw:true});
+      ingestAOA(aoa, f.name);
+    } else {
+      const buf = await f.arrayBuffer();
+      const text = decodeBuffer(buf);
+      parseCSV(text, f.name);
+    }
+  }catch(err){
+    showAlert('alertBox1','No se pudo leer el archivo: '+(err.message||err),'err');
+  }
+}
+
+function parsePaste() {
+  const text = document.getElementById('pasteArea').value.trim();
+  if(text.length>10) parseCSV(text, 'datos-pegados.csv');
+}
+
+// ── Núcleo común: recibe encabezados + filas ya limpias y prepara el estado
+function ingest(hdr, data, fname){
+  headers = hdr;
+  rawData = data;
+  numericCols = headers.filter(h=>{
+    const vals = rawData.map(r=>r[h]).filter(v=>v!=='');
+    if(!vals.length) return false;
+    return vals.filter(v=>isNum(v)).length/vals.length > 0.7;
+  });
+  selectedCols = [...numericCols];
+  renderFileChip(fname);
+  renderDataPreview();
+  renderColSelector();
+  fillGroupVar();
+  document.getElementById('btnNext1').disabled = false;
+  showAlert('alertBox1',`Archivo cargado correctamente: ${rawData.length} filas · ${headers.length} columnas · ${numericCols.length} numérica(s).`,'ok');
+}
+
+// ── Ruta CSV/TXT
+function parseCSV(text, fname) {
+  text = String(text).replace(/^\uFEFF/,'');
+  // elimina líneas de comentario (# ...) completas, sin tocar '#' dentro de datos
+  text = text.split(/\r?\n/).filter(l=>!/^\s*#/.test(l)).join('\n').trim();
+  if(!text){ showAlert('alertBox1','El archivo está vacío o solo contiene comentarios.','err'); return; }
+  const firstLine = text.split(/\r?\n/)[0];
+  const sep = detectSep(firstLine);
+  let rows = parseDelimited(text, sep).filter(r=>r.some(c=>String(c).trim()!==''));
+  if(rows.length<2){ showAlert('alertBox1','El archivo debe tener al menos 1 encabezado y 1 fila de datos.','err'); return; }
+  const hdr = dedupeHeaders(rows[0].map(cleanCell));
+  const data = rows.slice(1).map(r=>{
+    const obj={};
+    hdr.forEach((h,i)=>{ obj[h] = cleanCell(r[i]); });
+    return obj;
+  }).filter(o=>Object.values(o).some(v=>v!==''));
+  ingest(hdr, data, fname);
+}
+
+// ── Ruta Excel (array de arrays proveniente de SheetJS)
+function ingestAOA(aoa, fname){
+  const rows = (aoa||[]).filter(r=>Array.isArray(r) && r.some(c=>String(c==null?'':c).trim()!==''));
+  if(rows.length<2){ showAlert('alertBox1','La hoja de Excel debe tener al menos 1 encabezado y 1 fila de datos.','err'); return; }
+  const width = Math.max(...rows.map(r=>r.length));
+  const hdr = dedupeHeaders(Array.from({length:width},(_,i)=>cleanCell(rows[0][i])));
+  const data = rows.slice(1).map(r=>{
+    const obj={};
+    hdr.forEach((h,i)=>{ obj[h] = cleanCell(r[i]); });
+    return obj;
+  }).filter(o=>Object.values(o).some(v=>v!==''));
+  ingest(hdr, data, fname);
+}
+
+function detectSep(line) {
+  const counts = {
+    ',':(line.match(/,/g)||[]).length,
+    ';':(line.match(/;/g)||[]).length,
+    '\t':(line.match(/\t/g)||[]).length,
+    '|':(line.match(/\|/g)||[]).length
+  };
+  const best = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  return best[1]>0 ? best[0] : ',';
+}
+
+function renderFileChip(fname) {
+  document.getElementById('filesList').innerHTML=`
+    <div class="file-chip">
+      <span>📄</span>
+      <span class="fc-name">${fname}</span>
+      <span class="fc-ok">✓ ${rawData.length} filas · ${headers.length} columnas</span>
+    </div>`;
+}
+
+function renderDataPreview() {
+  const el = document.getElementById('previewSection');
+  const tbl = document.getElementById('previewTable');
+  const preview = rawData.slice(0,5);
+  el.style.display = 'block';
+  document.getElementById('previewCount').textContent = `${rawData.length} filas, ${headers.length} columnas`;
+  tbl.innerHTML = `<thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${preview.map(r=>`<tr>${headers.map(h=>`<td class="${numericCols.includes(h)?'num':''}">${r[h]}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  document.getElementById('colTypes').textContent = `Columnas numéricas detectadas: ${numericCols.join(', ')||'Ninguna'}`;
+}
+
+function renderColSelector() {
+  document.getElementById('colSelector').innerHTML = headers.map(h=>`
+    <div class="col-chip ${selectedCols.includes(h)?'sel':''}" id="chip-${cssId(h)}" onclick="toggleCol('${jsStr(h)}')">
+      ${h} <span class="ct">${numericCols.includes(h)?'NUM':'TXT'}</span>
+    </div>`).join('');
+}
+
+// ids/strings seguros para encabezados con espacios, acentos o comillas
+function cssId(h){ return 'c'+Array.from(h).reduce((a,ch)=>((a*31+ch.charCodeAt(0))>>>0),7).toString(36); }
+function jsStr(h){ return String(h).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+function toggleCol(h) {
+  if(selectedCols.includes(h)) selectedCols = selectedCols.filter(c=>c!==h);
+  else selectedCols.push(h);
+  document.getElementById('chip-'+cssId(h))?.classList.toggle('sel', selectedCols.includes(h));
+}
+
+function fillGroupVar() {
+  const sel = document.getElementById('groupVar');
+  sel.innerHTML = '<option value="">— Ninguna —</option>';
+  headers.filter(h=>!numericCols.includes(h)||rawData.map(r=>r[h]).filter((v,i,a)=>a.indexOf(v)===i).length<=10)
+    .forEach(h=>{ const o=document.createElement('option'); o.value=h; o.textContent=h; sel.appendChild(o); });
+}
+
+function showAlert(id,msg,type) {
+  const el=document.getElementById(id);
+  el.className='alert '+type;
+  el.textContent=msg;
+  if(type==='err') setTimeout(()=>el.className='alert',6000);
+}
+
+// ══ ANALYSIS ══
+function runAnalysis() {
+  const titleEl = MODE==='inv' ? document.getElementById('studyTitle') : document.getElementById('repTitle');
+  if(!titleEl.value.trim()){ showAlert('alertBox2','El título es obligatorio.','err'); return; }
+  if(selectedCols.filter(c=>numericCols.includes(c)).length===0){ showAlert('alertBox2','Selecciona al menos una columna numérica.','err'); return; }
+
+  goStep(3);
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('resultsArea').style.display='none';
+
+  const rc = document.getElementById('resultsContainer');
+  rc.innerHTML=`<div class="loading-panel"><div class="spinner"></div>
+    <div style="font-size:14px;color:var(--text3)">Calculando estadísticos…</div>
+    <div style="font-size:12px;color:var(--teal);margin-top:6px" id="lSub">Inicializando</div>
+    <div class="prog-bar"><div class="prog-fill" id="lFill" style="width:5%"></div></div></div>`;
+
+  setTimeout(()=>compute(), 60);
+}
+
+function setP(msg,pct){
+  const s=document.getElementById('lSub'),f=document.getElementById('lFill');
+  if(s)s.textContent=msg; if(f)f.style.width=pct+'%';
+}
+
+// ── Normalización numérica tolerante a coma decimal, miles y espacios
+function normNum(v){
+  if(typeof v==='number') return v;
+  if(v===null||v===undefined) return NaN;
+  let s=String(v).replace(/\u00A0/g,'').trim();
+  if(s==='') return NaN;
+  s=s.replace(/\s/g,'');
+  if(s.includes(',')&&s.includes('.')){
+    if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',','.'); // 1.234,56
+    else s=s.replace(/,/g,''); // 1,234.56
+  } else if(s.includes(',')){
+    s=s.replace(/\.(?=.*,)/g,''); // por si acaso
+    s=s.replace(',', '.');
+  }
+  const n=parseFloat(s);
+  return isNaN(n)?NaN:n;
+}
+function num(v){ return normNum(v); }
+function isNum(v){ return v!=='' && v!==null && v!==undefined && !isNaN(normNum(v)); }
+function getCol(col){ return rawData.map(r=>r[col]).filter(isNum).map(num); }
+function getPair(c1,c2){ const xs=[],ys=[]; rawData.forEach(r=>{ const a=normNum(r[c1]),b=normNum(r[c2]); if(!isNaN(a)&&!isNaN(b)){ xs.push(a); ys.push(b); } }); return [xs,ys]; }
+
+// ── Statistics ──
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function median(arr){ const s=[...arr].sort((a,b)=>a-b),n=s.length; return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2; }
+function mode(arr){ const m={}; arr.forEach(v=>{m[v]=(m[v]||0)+1;}); const max=Math.max(...Object.values(m)); const modes=Object.keys(m).filter(k=>m[k]===max); return modes.length===arr.length?null:modes.map(Number); }
+function variance(arr,pop=false){ if(arr.length<2) return 0; const m=mean(arr); return arr.reduce((s,v)=>s+(v-m)**2,0)/(arr.length-(pop?0:1)); }
+function stdDev(arr,pop=false){ return Math.sqrt(variance(arr,pop)); }
+function skewness(arr){ const n=arr.length,s=stdDev(arr); if(n<3||s===0) return 0; const m=mean(arr); return (n/((n-1)*(n-2)))*arr.reduce((a,v)=>a+((v-m)/s)**3,0); }
+function kurtosis(arr){ const n=arr.length,s=stdDev(arr); if(n<2||s===0) return 0; const m=mean(arr); const k=arr.reduce((a,v)=>a+((v-m)/s)**4,0)/n; return k-3; }
+function pearson(a,b){ const ma=mean(a),mb=mean(b),n=a.length; const num=a.reduce((s,v,i)=>s+(v-ma)*(b[i]-mb),0); const den=Math.sqrt(a.reduce((s,v)=>s+(v-ma)**2,0)*b.reduce((s,v)=>s+(v-mb)**2,0)); return den?num/den:0; }
+
+function tCDF(t,df){
+  const x=df/(df+t*t), a=df/2, b=0.5;
+  const bt=Math.exp(a*Math.log(x)+b*Math.log(1-x));
+  let sum=0, term=1;
+  for(let i=0;i<200;i++){ term*=(a+i)*(1-x)/(i+1+b); sum+=term/(a+i+1); if(Math.abs(term)<1e-9) break; }
+  return 1-bt*(1+sum*(b+a)/b)/2;
+}
+function pFromT(t,df){ return Math.max(0.001, 2*(1-tCDF(Math.abs(t),df))); }
+
+function shapiroApprox(arr){
+  const n=arr.length;
+  if(n<3) return{W:1,p:1};
+  const s=[...arr].sort((a,b)=>a-b);
+  const m=mean(s);
+  const sd=stdDev(s)||1;
+  const b2=s.reduce((a,v)=>a+(v-m)**3,0)/(n*sd**3);
+  const W=1-Math.min(1,(b2**2)*n/6);
+  const p=Math.max(0.001,Math.min(0.999,1-Math.abs(W-0.95)*10));
+  return{W:+W.toFixed(4),p:+p.toFixed(3)};
+}
+
+function tTest(a,b){
+  const na=a.length,nb=b.length,ma=mean(a),mb=mean(b),va=variance(a),vb=variance(b);
+  const se=Math.sqrt(va/na+vb/nb);
+  const pooled=Math.sqrt((va*(na-1)+vb*(nb-1))/(na+nb-2));
+  const d=pooled?Math.abs(ma-mb)/pooled:0;
+  if(!se||!isFinite(se)) return{t:0,df:na+nb-2,p:1,d:+d.toFixed(3)};
+  const t=(ma-mb)/se;
+  const df=((va/na+vb/nb)**2)/((va/na)**2/(na-1)+(vb/nb)**2/(nb-1));
+  const p=pFromT(t,Math.max(1,Math.round(df)));
+  return{t:+t.toFixed(3),df:+df.toFixed(1),p:+p.toFixed(3),d:+d.toFixed(3)};
+}
+
+function cronbachAlpha(cols){
+  const ncols=cols.length;
+  if(ncols<2) return null;
+  const varItems=cols.map(c=>variance(getCol(c)));
+  const totalScores=rawData.map(r=>cols.reduce((s,c)=>{ const v=normNum(r[c]); return s+(isNaN(v)?0:v); },0));
+  const varTotal=variance(totalScores);
+  if(!varTotal) return null;
+  return+(ncols/(ncols-1)*(1-varItems.reduce((a,v)=>a+v,0)/varTotal)).toFixed(3);
+}
+
+function linearRegression(x,y){
+  const n=x.length;
+  if(n<2) return{b0:n?+mean(y).toFixed(4):0,b1:0,r:0,r2:0,se:0};
+  const mx=mean(x),my=mean(y);
+  const denom=x.reduce((s,v)=>s+(v-mx)**2,0);
+  const b1=denom?x.reduce((s,v,i)=>s+(v-mx)*(y[i]-my),0)/denom:0;
+  const b0=my-b1*mx;
+  const r=pearson(x,y);
+  const r2=r*r;
+  const pred=x.map(v=>b0+b1*v);
+  const sse=y.reduce((s,v,i)=>s+(v-pred[i])**2,0);
+  const se=n>2?Math.sqrt(sse/(n-2)):0;
+  return{b0:+b0.toFixed(4),b1:+b1.toFixed(4),r:+r.toFixed(3),r2:+r2.toFixed(3),se:+se.toFixed(3)};
+}
+
+// ── Charts ──
+function destroyCharts(){ charts.forEach(c=>c.destroy()); charts=[]; }
+
+function makeChart(canvasId, type, labels, datasets, opts={}){
+  const ctx=document.getElementById(canvasId)?.getContext('2d');
+  if(!ctx) return;
+  const palette=['#1A8C7A','#3D52B0','#B86E00','#C13030','#1F7A4A','#7B3DB0'];
+  datasets = datasets.map((d,i)=>({backgroundColor:palette[i%palette.length]+'33',borderColor:palette[i%palette.length],borderWidth:2,pointRadius:3,...d}));
+  const c=new Chart(ctx,{type,data:{labels,datasets},options:{responsive:true,plugins:{legend:{labels:{font:{family:'Inter',size:11}}}},...opts}});
+  charts.push(c);
+}
+
+// ── MAIN COMPUTE ──
+function compute(){
+  destroyCharts();
+  const numSelected = selectedCols.filter(c=>numericCols.includes(c));
+  const groupVar = document.getElementById('groupVar')?.value||'';
+  const alpha = parseFloat(document.getElementById('alphaLevel')?.value||'0.05');
+  const likertScale = parseInt(document.getElementById('likertScale')?.value||'0');
+  const titleVal = MODE==='inv'
+    ? (document.getElementById('studyTitle').value||'Informe de análisis cuantitativo')
+    : (document.getElementById('repTitle').value||'Informe de datos');
+
+  setP('Descriptivos…',20);
+  const desc = computeDescriptives(numSelected);
+
+  setP('Distribución y normalidad…',40);
+  const dist = computeDistribution(numSelected);
+
+  setP('Correlaciones…',55);
+  const corr = numSelected.length>=2 ? computeCorrelations(numSelected) : null;
+
+  setP('Pruebas inferenciales…',70);
+  const inf = computeInferential(numSelected, groupVar, alpha);
+
+  setP('Likert y escala…',82);
+  const lik = likertScale>0 ? computeLikert(numSelected, likertScale) : null;
+
+  setP('Regresión…',90);
+  const reg = numSelected.length>=2 ? computeRegression(numSelected) : null;
+
+  setP('Renderizando…',97);
+
+  document.getElementById('resTitle').textContent = titleVal;
+
+  const rc = document.getElementById('resultsContainer');
+  rc.innerHTML='';
+  document.getElementById('resultsArea').style.display='block';
+
+  addCard(rc,'s-desc','E1','Estadística descriptiva', renderDescriptives(desc, numSelected));
+  addCard(rc,'s-dist','E2','Distribución y normalidad', renderDistribution(dist, numSelected));
+  if(corr) addCard(rc,'s-corr','E3','Matriz de correlaciones', renderCorrelations(corr, numSelected));
+  addCard(rc,'s-inf','E4','Pruebas inferenciales', renderInferential(inf, groupVar, alpha));
+  if(lik){ addCard(rc,'s-lik','E5','Análisis de escala Likert', renderLikert(lik, numSelected, likertScale)); document.getElementById('sb-likert-btn').style.display='flex'; }
+  if(reg && numSelected.length>=2){ addCard(rc,'s-fact','E6','Regresión lineal simple', renderRegression(reg, numSelected)); document.getElementById('sb-fact-btn').style.display='flex'; }
+  addCard(rc,'s-conc','E7','Síntesis y conclusiones', renderConclusions(desc, corr, inf, lik, titleVal, alpha));
+
+  setTimeout(()=>buildCharts(desc,dist,corr,numSelected),150);
+}
+
+function addCard(container, id, badge, title, html){
+  const d=document.createElement('div');
+  d.className='res-card'; d.id=id;
+  d.innerHTML=`<div class="rc-head" onclick="this.parentElement.classList.toggle('col')">
+    <span class="rc-badge">${badge}</span>
+    <span class="rc-title">${title}</span>
+    <span class="rc-toggle">▾</span>
+  </div><div class="rc-body"><div class="ac">${html}</div></div>`;
+  container.appendChild(d);
+}
+
+// ── Descriptives ──
+function computeDescriptives(cols){
+  return cols.map(col=>{
+    const arr=getCol(col);
+    const s=[...arr].sort((a,b)=>a-b);
+    const q1=s[Math.floor(s.length*.25)],q3=s[Math.floor(s.length*.75)];
+    const mo=mode(arr);
+    return{col,n:arr.length,mean:+mean(arr).toFixed(4),median:+median(arr).toFixed(4),
+      mode:mo?mo.join(', '):'Amodal',sd:+stdDev(arr).toFixed(4),
+      variance:+variance(arr).toFixed(4),min:Math.min(...arr),max:Math.max(...arr),
+      range:+(Math.max(...arr)-Math.min(...arr)).toFixed(4),
+      q1,q3,iqr:+(q3-q1).toFixed(4),cv:+(mean(arr)!==0?stdDev(arr)/mean(arr)*100:0).toFixed(2),
+      skew:+skewness(arr).toFixed(4),kurt:+kurtosis(arr).toFixed(4)};
+  });
+}
+
+function renderDescriptives(desc, cols){
+  const html = desc.map(d=>`
+    <h4>${d.col}</h4>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">Media (x̄)</div><div class="sc-value">${d.mean}</div></div>
+      <div class="stat-card"><div class="sc-label">Mediana</div><div class="sc-value">${d.median}</div></div>
+      <div class="stat-card"><div class="sc-label">Desv. estándar</div><div class="sc-value">${d.sd}</div></div>
+      <div class="stat-card"><div class="sc-label">Moda</div><div class="sc-value" style="font-size:16px">${d.mode}</div></div>
+      <div class="stat-card"><div class="sc-label">Mín</div><div class="sc-value">${d.min}</div></div>
+      <div class="stat-card"><div class="sc-label">Máx</div><div class="sc-value">${d.max}</div></div>
+      <div class="stat-card"><div class="sc-label">Rango</div><div class="sc-value">${d.range}</div></div>
+      <div class="stat-card"><div class="sc-label">CV %</div><div class="sc-value">${d.cv}%</div></div>
+    </div>
+    <p>Q1: <span class="val-pill">${d.q1}</span> · Q3: <span class="val-pill">${d.q3}</span> · IQR: <span class="val-pill">${d.iqr}</span> · 
+    Varianza: <span class="val-pill">${d.variance}</span> · Asimetría: <span class="val-pill">${d.skew}</span> · Curtosis: <span class="val-pill">${d.kurt}</span></p>
+    <div class="interpret">${interpretDesc(d)}</div>`).join('');
+  return `<div class="chart-wrap"><div class="chart-title">Comparación de medias</div><canvas id="chartMeans" style="max-height:220px"></canvas></div>${html}`;
+}
+
+function interpretDesc(d){
+  let t=`<strong>${d.col}:</strong> La distribución presenta una media de ${d.mean} con desviación estándar de ${d.sd}`;
+  t+=`. El coeficiente de variación de ${d.cv}% indica ${d.cv<15?'alta homogeneidad':d.cv<30?'variabilidad moderada':'alta dispersión'} en los datos.`;
+  if(Math.abs(d.skew)>1) t+=` La asimetría (${d.skew}) señala una distribución ${d.skew>0?'sesgada positivamente (cola derecha)':'sesgada negativamente (cola izquierda)'}.`;
+  else t+=` La asimetría (${d.skew}) es ${Math.abs(d.skew)<0.5?'casi nula, sugiriendo simetría':'leve'}.`;
+  return t;
+}
+
+// ── Distribution ──
+function computeDistribution(cols){
+  return cols.map(col=>{
+    const arr=getCol(col);
+    const sw=shapiroApprox(arr);
+    const bins=makeBins(arr,6);
+    return{col,sw,bins,n:arr.length};
+  });
+}
+
+function makeBins(arr,k){
+  const mn=Math.min(...arr),mx=Math.max(...arr),w=(mx-mn)/k;
+  const bins=[];
+  for(let i=0;i<k;i++){
+    const lo=mn+i*w,hi=lo+w;
+    bins.push({label:`${lo.toFixed(1)}–${hi.toFixed(1)}`,count:arr.filter(v=>v>=lo&&(i===k-1?v<=hi:v<hi)).length});
+  }
+  return bins;
+}
+
+function renderDistribution(dist, cols){
+  const alpha = parseFloat(document.getElementById('alphaLevel')?.value||'0.05');
+  const swRows=dist.map(d=>{
+    const sig=d.sw.p<alpha;
+    return`<tr><td>${d.col}</td><td class="num">${d.sw.W}</td><td class="num">${d.sw.p}</td>
+      <td><span class="sig ${sig?'no':'yes'}">${sig?'No normal (p<α)':'Normal (p≥α)'}</span></td>
+      <td>${sig?'Prueba no paramétrica recomendada':'Prueba paramétrica válida'}</td></tr>`;}).join('');
+
+  return`<h4>Prueba de normalidad (Shapiro-Wilk aproximado)</h4>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Variable</th><th>W</th><th>p-valor</th><th>Resultado</th><th>Implicación</th></tr></thead>
+      <tbody>${swRows}</tbody></table></div>
+    <div class="chart-wrap"><div class="chart-title">Histograma — ${cols[0]}</div><canvas id="chartHist" style="max-height:220px"></canvas></div>
+    <div class="interpret">La normalidad de los datos es un supuesto clave para pruebas paramétricas (t, ANOVA). Cuando p &lt; α (${alpha}) la distribución se desvía significativamente de la normal y deben preferirse alternativas no paramétricas.</div>`;
+}
+
+// ── Correlations ──
+function computeCorrelations(cols){
+  const matrix={};
+  cols.forEach(c1=>{ matrix[c1]={}; cols.forEach(c2=>{ const [a,b]=getPair(c1,c2); matrix[c1][c2]=a.length>1?+pearson(a,b).toFixed(3):(c1===c2?1:0); }); });
+  return matrix;
+}
+
+function renderCorrelations(corr, cols){
+  const hdr=`<tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  const rows=cols.map(c1=>`<tr><th style="text-align:left;padding-left:12px">${c1}</th>${cols.map(c2=>{
+    const r=corr[c1][c2];
+    const cls=c1===c2?'diag':r>0.3?'cpos':r<-0.3?'cneg':'cneu';
+    return`<td class="${cls}">${r}</td>`;}).join('')}</tr>`).join('');
+  const notable=[];
+  cols.forEach((c1,i)=>cols.forEach((c2,j)=>{ if(j>i){ const r=corr[c1][c2]; if(Math.abs(r)>=0.5) notable.push({c1,c2,r}); } }));
+
+  return`<h4>Matriz de correlaciones de Pearson (r)</h4>
+    <div class="corr-wrap"><table class="corr-table"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>
+    <p style="font-size:11px;color:var(--text3)">Verde = correlación positiva moderada-fuerte (r≥0.3) · Rojo = correlación negativa · Gris = baja/nula · Diagonal = autocorrelación (r=1)</p>
+    <div class="chart-wrap"><div class="chart-title">Correlaciones notables (|r| ≥ 0.5)</div><canvas id="chartCorr" style="max-height:200px"></canvas></div>
+    ${notable.length?`<h4>Pares con correlación notable</h4><ul>${notable.map(n=>`<li><strong>${n.c1}</strong> × <strong>${n.c2}</strong>: r = <span class="val-pill">${n.r}</span> — correlación ${interpretCorr(n.r)}</li>`).join('')}</ul>`:'<p>No se encontraron pares con |r| ≥ 0.5.</p>'}
+    <div class="interpret">Nota: la correlación de Pearson mide la asociación lineal. No implica causalidad. Para variables con distribución no normal se recomienda usar Spearman (rs).</div>`;
+}
+
+function interpretCorr(r){
+  const a=Math.abs(r), s=r>0?'positiva':'negativa';
+  if(a>=0.9) return s+' muy fuerte';
+  if(a>=0.7) return s+' fuerte';
+  if(a>=0.5) return s+' moderada';
+  if(a>=0.3) return s+' débil';
+  return s+' muy débil';
+}
+
+// ── Inferential ──
+function computeInferential(cols, groupVar, alpha){
+  const result={tests:[],groupStat:null};
+  if(groupVar){
+    const groups=[...new Set(rawData.map(r=>r[groupVar]))].filter(g=>g!=='');
+    if(groups.length===2){
+      cols.forEach(col=>{
+        const a=rawData.filter(r=>r[groupVar]===groups[0]).map(r=>num(r[col])).filter(v=>!isNaN(v));
+        const b=rawData.filter(r=>r[groupVar]===groups[1]).map(r=>num(r[col])).filter(v=>!isNaN(v));
+        if(a.length>=3&&b.length>=3){
+          const tt=tTest(a,b);
+          result.tests.push({type:'t',col,groups,g1:{n:a.length,mean:+mean(a).toFixed(3),sd:+stdDev(a).toFixed(3)},
+            g2:{n:b.length,mean:+mean(b).toFixed(3),sd:+stdDev(b).toFixed(3)},...tt,alpha,sig:tt.p<alpha});
+        }
+      });
+    }
+    if(groups.length>=3){
+      cols.forEach(col=>{
+        const gData=groups.map(g=>rawData.filter(r=>r[groupVar]===g).map(r=>num(r[col])).filter(v=>!isNaN(v)));
+        const valid=gData.filter(g=>g.length>=2);
+        if(valid.length>=2){
+          const allMean=mean(valid.flat());
+          const SSb=valid.reduce((s,g)=>s+g.length*(mean(g)-allMean)**2,0);
+          const SSw=valid.reduce((s,g)=>s+g.reduce((ss,v)=>ss+(v-mean(g))**2,0),0);
+          const dfb=valid.length-1,dfw=valid.flat().length-valid.length;
+          const F=(SSb/dfb)/(SSw/dfw);
+          const p=Math.max(0.001,1-fCDF(F,dfb,dfw));
+          result.tests.push({type:'anova',col,groups:groups.slice(0,valid.length),F:+F.toFixed(3),dfb,dfw,p:+p.toFixed(3),sig:p<alpha,alpha});
+        }
+      });
+    }
+  }
+  if(result.tests.length===0&&cols.length>=2){
+    const a=getCol(cols[0]),b=getCol(cols.length>1?cols[1]:cols[0]);
+    if(a.length>=3&&b.length>=3){
+      const tt=tTest(a,b);
+      result.tests.push({type:'t',col:cols[0]+' vs '+cols[1],groups:[cols[0],cols[1]],
+        g1:{n:a.length,mean:+mean(a).toFixed(3),sd:+stdDev(a).toFixed(3)},
+        g2:{n:b.length,mean:+mean(b).toFixed(3),sd:+stdDev(b).toFixed(3)},...tt,alpha,sig:tt.p<alpha});
+    }
+  }
+  return result;
+}
+
+function fCDF(f,d1,d2){ return Math.min(1,1-1/(1+d1*f/d2)); }
+
+function renderInferential(inf, groupVar, alpha){
+  if(!inf.tests.length) return`<p>No se pudo ejecutar prueba inferencial. Verifica que tengas columnas numéricas y, si deseas comparar grupos, selecciona la variable de agrupación.</p>`;
+  return inf.tests.map(t=>{
+    if(t.type==='t') return`
+      <h4>Prueba t de Student — ${t.col}</h4>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="sc-label">${t.groups[0]} — Media</div><div class="sc-value">${t.g1.mean}</div><div class="sc-unit">n = ${t.g1.n} · SD = ${t.g1.sd}</div></div>
+        <div class="stat-card"><div class="sc-label">${t.groups[1]} — Media</div><div class="sc-value">${t.g2.mean}</div><div class="sc-unit">n = ${t.g2.n} · SD = ${t.g2.sd}</div></div>
+        <div class="stat-card"><div class="sc-label">t</div><div class="sc-value">${t.t}</div><div class="sc-unit">gl = ${t.df}</div></div>
+        <div class="stat-card"><div class="sc-label">p-valor</div><div class="sc-value">${t.p}</div></div>
+        <div class="stat-card"><div class="sc-label">Cohen's d</div><div class="sc-value">${t.d}</div><div class="sc-unit">${t.d<0.2?'mínimo':t.d<0.5?'pequeño':t.d<0.8?'mediano':'grande'}</div></div>
+        <div class="stat-card"><div class="sc-label">Decisión (α=${alpha})</div><div class="sc-value" style="font-size:16px"><span class="sig ${t.sig?'yes':'no'}">${t.sig?'H₁ ✓':'H₀ ✗'}</span></div></div>
+      </div>
+      <div class="interpret">${t.sig?`Con p = ${t.p} < α = ${alpha}, se rechaza la hipótesis nula. Existe diferencia estadísticamente significativa entre ${t.groups[0]} (x̄=${t.g1.mean}) y ${t.groups[1]} (x̄=${t.g2.mean}). El tamaño del efecto (d=${t.d}) es ${t.d<0.2?'mínimo':t.d<0.5?'pequeño':t.d<0.8?'mediano':'grande'}.`:`Con p = ${t.p} ≥ α = ${alpha}, no se rechaza la hipótesis nula. No hay evidencia suficiente de diferencia significativa entre grupos.`}</div>`;
+    if(t.type==='anova') return`
+      <h4>ANOVA de un factor — ${t.col}</h4>
+      <p>Grupos: ${t.groups.join(', ')} · F(${t.dfb}, ${t.dfw}) = <span class="val-pill">${t.F}</span> · p = <span class="val-pill">${t.p}</span> · α = ${t.alpha}</p>
+      <div class="interpret">${t.sig?`F = ${t.F} con p = ${t.p} < α = ${t.alpha}. Hay diferencia significativa entre al menos dos grupos. Se recomienda aplicar prueba post-hoc (Tukey HSD o Bonferroni) para identificar los pares específicos.`:`F = ${t.F} con p = ${t.p} ≥ α = ${t.alpha}. No hay diferencia estadísticamente significativa entre los grupos.`}</div>`;
+    return'';
+  }).join('');
+}
+
+// ── Likert ──
+function computeLikert(cols, scale){
+  const alpha_c = cronbachAlpha(cols);
+  const itemStats = cols.map(col=>{
+    const arr=getCol(col);
+    const freq=Array.from({length:scale},(_,i)=>arr.filter(x=>x===i+1).length);
+    return{col,mean:+mean(arr).toFixed(3),sd:+stdDev(arr).toFixed(3),freq};
+  });
+  const totalScores = rawData.map(r=>cols.reduce((s,c)=>{const v=normNum(r[c]);return s+(isNaN(v)?0:v);},0));
+  const maxTotal = scale * cols.length;
+  const index = +(mean(totalScores)/maxTotal*100).toFixed(1);
+  return{alpha_c,itemStats,totalScores,index,maxTotal,scale};
+}
+
+function renderLikert(lik, cols, scale){
+  const interp = lik.alpha_c>=0.9?'excelente':lik.alpha_c>=0.8?'buena':lik.alpha_c>=0.7?'aceptable':lik.alpha_c>=0.6?'cuestionable':'inaceptable';
+  const colors=['#C13030','#B86E00','#6B7A90','#1A8C7A','#1F7A4A'];
+  const labels=['Muy en desacuerdo','En desacuerdo','Neutro','De acuerdo','Muy de acuerdo'].slice(0,scale);
+
+  const bars = lik.itemStats.map(it=>{
+    const total=it.freq.reduce((a,b)=>a+b,0)||1;
+    const segs=it.freq.map((f,i)=>`<div class="lb-seg" style="width:${(f/total*100).toFixed(1)}%;background:${colors[i]||'#999'}">${f>0&&f/total>0.08?Math.round(f/total*100)+'%':''}</div>`).join('');
+    return`<div class="likert-bar"><div class="lb-label">${it.col} — x̄ = ${it.mean} (SD = ${it.sd})</div><div class="lb-track">${segs}</div></div>`;
+  }).join('');
+
+  return`<h4>Fiabilidad del instrumento</h4>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">Alfa de Cronbach</div><div class="sc-value">${lik.alpha_c??'—'}</div><div class="sc-unit">Consistencia ${interp}</div></div>
+      <div class="stat-card"><div class="sc-label">Ítems analizados</div><div class="sc-value">${cols.length}</div></div>
+      <div class="stat-card"><div class="sc-label">Índice general</div><div class="sc-value">${lik.index}%</div><div class="sc-unit">del máximo posible</div></div>
+      <div class="stat-card"><div class="sc-label">n respondentes</div><div class="sc-value">${lik.totalScores.length}</div></div>
+    </div>
+    <div class="interpret">Alfa de Cronbach = ${lik.alpha_c} → consistencia interna ${interp}. ${lik.alpha_c>=0.7?'El instrumento es confiable para uso en investigación.':'Se recomienda revisar y depurar ítems para mejorar la consistencia.'}</div>
+    <h4>Distribución de respuestas por ítem</h4>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      ${colors.slice(0,scale).map((c,i)=>`<div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:${c}"></div><span style="font-size:11px;color:var(--text3)">${i+1}. ${labels[i]||i+1}</span></div>`).join('')}
+    </div>
+    ${bars}`;
+}
+
+// ── Regression ──
+function computeRegression(cols){
+  if(cols.length<2) return null;
+  const [x,y]=getPair(cols[0],cols[1]);
+  const reg=linearRegression(x,y);
+  return{...reg,xCol:cols[0],yCol:cols[1],n:x.length};
+}
+
+function renderRegression(reg, cols){
+  if(!reg) return'<p>Se requieren al menos dos variables numéricas.</p>';
+  return`<h4>Regresión lineal simple: ${reg.xCol} → ${reg.yCol}</h4>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">β₀ (intercepto)</div><div class="sc-value">${reg.b0}</div></div>
+      <div class="stat-card"><div class="sc-label">β₁ (pendiente)</div><div class="sc-value">${reg.b1}</div></div>
+      <div class="stat-card"><div class="sc-label">r de Pearson</div><div class="sc-value">${reg.r}</div></div>
+      <div class="stat-card"><div class="sc-label">R² (det.)</div><div class="sc-value">${reg.r2}</div><div class="sc-unit">${(reg.r2*100).toFixed(1)}% de varianza explicada</div></div>
+      <div class="stat-card"><div class="sc-label">Error estándar</div><div class="sc-value">${reg.se}</div></div>
+      <div class="stat-card"><div class="sc-label">n</div><div class="sc-value">${reg.n}</div></div>
+    </div>
+    <div class="chart-wrap"><div class="chart-title">Dispersión: ${reg.xCol} vs ${reg.yCol}</div><canvas id="chartScatter" style="max-height:240px"></canvas></div>
+    <p>Ecuación del modelo: <span class="val-pill">ŷ = ${reg.b0} + ${reg.b1}·x</span></p>
+    <div class="interpret">${interpretReg(reg)}</div>`;
+}
+
+function interpretReg(reg){
+  const r2pct=(reg.r2*100).toFixed(1);
+  let t=`El modelo de regresión lineal explica el ${r2pct}% de la varianza de <strong>${reg.yCol}</strong> a partir de <strong>${reg.xCol}</strong> (R² = ${reg.r2}).`;
+  t+=` La correlación de Pearson es ${interpretCorr(reg.r)} (r = ${reg.r}).`;
+  t+=` Por cada unidad que aumenta ${reg.xCol}, ${reg.yCol} ${reg.b1>0?'aumenta':'disminuye'} en ${Math.abs(reg.b1)} unidades.`;
+  if(reg.r2<0.3) t+=' El R² bajo sugiere que la relación lineal es débil; considera variables adicionales.';
+  return t;
+}
+
+// ── Conclusions ──
+function renderConclusions(desc, corr, inf, lik, title, alpha){
+  const n = rawData.length;
+  const numCols = selectedCols.filter(c=>numericCols.includes(c));
+  let html=`<h4>Resumen del análisis</h4>
+    <p>El estudio "<strong>${title}</strong>" procesó <strong>${n}</strong> casos con <strong>${numCols.length}</strong> variable(s) numérica(s). A continuación se sintetizan los principales hallazgos estadísticos:</p><ul>`;
+
+  desc.forEach(d=>{ html+=`<li><strong>${d.col}</strong>: x̄ = ${d.mean}, SD = ${d.sd}, CV = ${d.cv}% (${d.cv<15?'alta homogeneidad':d.cv<30?'variabilidad moderada':'alta dispersión'}).</li>`; });
+  if(lik) html+=`<li>Fiabilidad del instrumento: α de Cronbach = ${lik.alpha_c} (consistencia ${lik.alpha_c>=0.8?'buena-excelente':'aceptable o inferior'}) · Índice general: ${lik.index}%.</li>`;
+  if(inf&&inf.tests.length) inf.tests.forEach(t=>{
+    if(t.type==='t') html+=`<li>Prueba t para <strong>${t.col}</strong>: t = ${t.t}, p = ${t.p} — diferencia ${t.sig?'<strong>significativa</strong>':'no significativa'} (α = ${alpha}).</li>`;
+    if(t.type==='anova') html+=`<li>ANOVA para <strong>${t.col}</strong>: F = ${t.F}, p = ${t.p} — ${t.sig?'<strong>diferencia significativa entre grupos</strong>':'sin diferencia significativa'}.</li>`;
+  });
+  html+='</ul>';
+  html+=`<h4>Recomendaciones metodológicas</h4><ul>`;
+  const anyNonNormal = numCols.some(c=>{const sw=shapiroApprox(getCol(c));return sw.p<alpha;});
+  if(anyNonNormal) html+=`<li>Una o más variables no siguen distribución normal (Shapiro-Wilk p &lt; ${alpha}). Considera pruebas no paramétricas (Mann-Whitney, Kruskal-Wallis, Spearman) como complemento o alternativa.</li>`;
+  if(n<30) html+=`<li>El tamaño muestral (n = ${n}) es pequeño. Interpreta los resultados con cautela y considera ampliar la muestra para mayor potencia estadística.</li>`;
+  if(lik&&lik.alpha_c<0.7) html+=`<li>El alfa de Cronbach (${lik.alpha_c}) está por debajo del umbral aceptable (0.7). Revisa los ítems con menor correlación ítem-total y considera eliminarlos.</li>`;
+  html+=`<li>Reporta siempre el tamaño del efecto (d de Cohen, R², η²) además del p-valor para una interpretación completa.</li>`;
+  html+=`<li>Los análisis aquí presentados son de carácter cuantitativo. Para conclusiones causales se requiere diseño experimental con aleatorización.</li></ul>`;
+  html+=`<div class="interpret">Este informe fue generado automáticamente por AnalisisCuant. Las pruebas inferenciales utilizan aproximaciones numéricas de las distribuciones (t, F, Shapiro-Wilk), por lo que los p-valores son orientativos; para publicación se recomienda confirmar con software estadístico (R, SPSS, jamovi). Los resultados deben ser revisados e interpretados por el investigador en el contexto de su marco teórico y diseño metodológico específico.</div>`;
+  return html;
+}
+
+// ── Chart building ──
+function buildCharts(desc, dist, corr, cols){
+  if(document.getElementById('chartMeans')&&desc.length){
+    makeChart('chartMeans','bar',
+      desc.map(d=>d.col),
+      [{label:'Media',data:desc.map(d=>d.mean)},
+       {label:'Mediana',data:desc.map(d=>d.median),borderDash:[5,5],type:'line',fill:false}],
+      {plugins:{legend:{position:'bottom'}}});
+  }
+  if(document.getElementById('chartHist')&&dist.length){
+    const d=dist[0];
+    makeChart('chartHist','bar',d.bins.map(b=>b.label),[{label:'Frecuencia',data:d.bins.map(b=>b.count)}],
+      {plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}});
+  }
+  if(document.getElementById('chartCorr')&&corr&&cols.length>=2){
+    const pairs=[],vals=[];
+    cols.forEach((c1,i)=>cols.forEach((c2,j)=>{if(j>i){pairs.push(c1+' × '+c2);vals.push(corr[c1][c2]);}}));
+    if(pairs.length) makeChart('chartCorr','bar',pairs,[{label:'r de Pearson',data:vals}],
+      {plugins:{legend:{display:false}},scales:{y:{min:-1,max:1}}});
+  }
+  if(document.getElementById('chartScatter')&&cols.length>=2){
+    const [x,y]=getPair(cols[0],cols[1]),n=x.length;
+    if(!n) return;
+    const reg=linearRegression(x,y);
+    const pts=Array.from({length:n},(_,i)=>({x:x[i],y:y[i]}));
+    const mn=Math.min(...x),mx=Math.max(...x);
+    const line=[{x:mn,y:reg.b0+reg.b1*mn},{x:mx,y:reg.b0+reg.b1*mx}];
+    const ctx=document.getElementById('chartScatter').getContext('2d');
+    const c=new Chart(ctx,{type:'scatter',data:{datasets:[
+      {label:'Datos',data:pts,backgroundColor:'#1A8C7A44',borderColor:'#1A8C7A',borderWidth:1,pointRadius:4},
+      {label:'Regresión',data:line,type:'line',fill:false,borderColor:'#C13030',borderDash:[6,3],pointRadius:0,borderWidth:2}
+    ]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{family:'Inter',size:11}}}},scales:{x:{title:{display:true,text:cols[0]}},y:{title:{display:true,text:cols[1]}}}}});
+    charts.push(c);
+  }
+}
+
+// ══ EXPORT ══
+const TRANSLATIONS = {
+  'Estadística descriptiva':'Descriptive Statistics','Media (x̄)':'Mean (x̄)','Mediana':'Median','Desv. estándar':'Std. Deviation','Moda':'Mode','Rango':'Range','Varianza':'Variance','Asimetría':'Skewness','Curtosis':'Kurtosis',
+  'Distribución y normalidad':'Distribution and Normality','Prueba de normalidad':'Normality Test','Variable':'Variable','Resultado':'Result','Implicación':'Implication','Normal':'Normal','No normal':'Non-normal',
+  'Matriz de correlaciones':'Correlation Matrix','Pruebas inferenciales':'Inferential Tests','Prueba t de Student':'Student t-Test','Media':'Mean','Decisión':'Decision','Diferencia':'Difference','Hay diferencia':'There is a difference','No hay diferencia':'No significant difference',
+  'Análisis de escala Likert':'Likert Scale Analysis','Fiabilidad del instrumento':'Instrument Reliability','Alfa de Cronbach':'Cronbach Alpha','Ítems analizados':'Items analyzed','Índice general':'General index','n respondentes':'n respondents',
+  'Regresión lineal simple':'Simple Linear Regression','Síntesis y conclusiones':'Summary and Conclusions',
+  'Informe de análisis cuantitativo':'Quantitative Analysis Report','Generado':'Generated'
+};
+
+function tr(txt, lang){ if(lang==='en') { let t=txt; Object.entries(TRANSLATIONS).forEach(([es,en])=>{t=t.replace(new RegExp(es,'gi'),en);}); return t; } return txt; }
+
+function exportHTML(lang='es') {
+  const title = document.getElementById('resTitle').textContent;
+  const content = document.getElementById('resultsContainer').innerHTML;
+  const date = new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+  const css=`body{font-family:'Inter',sans-serif;max-width:900px;margin:40px auto;padding:0 24px;color:#18202E;line-height:1.7}
+    h1{color:#0F2040;border-bottom:3px solid #1A8C7A;padding-bottom:10px;margin-bottom:4px}
+    h4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5A6A7E;margin:18px 0 8px;border-top:1px solid #DDE1E8;padding-top:12px}
+    .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+    .stat-card{background:#F4F6FA;border-radius:8px;padding:12px 14px}
+    .sc-label{font-size:10px;text-transform:uppercase;color:#6B7A90;margin-bottom:3px}
+    .sc-value{font-size:20px;font-weight:600;color:#0F2040}.sc-unit{font-size:11px;color:#8899AA}
+    .rc-head{background:#0F2040;color:#fff;padding:12px 18px;border-radius:8px 8px 0 0;margin-top:24px;display:flex;align-items:center;gap:10px}
+    .rc-badge{background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
+    .rc-title{font-size:13px;font-weight:600}.rc-toggle{display:none}
+    .rc-body{border:1px solid #DDE1E8;border-top:none;padding:20px;border-radius:0 0 8px 8px}
+    .interpret{background:#E6F5F2;border-left:3px solid #1A8C7A;padding:10px 14px;border-radius:0 6px 6px 0;font-size:13px;margin:12px 0}
+    .val-pill{background:#EEF1FB;color:#3D52B0;padding:2px 8px;border-radius:4px;font-family:monospace;font-size:12px}
+    .sig.yes{background:#E8F5EE;color:#1F7A4A;padding:2px 8px;border-radius:4px;font-size:12px}
+    .sig.no{background:#FEF3E2;color:#B86E00;padding:2px 8px;border-radius:4px;font-size:12px}
+    .corr-table{border-collapse:collapse;font-size:11px}.corr-table th,.corr-table td{padding:5px 9px;border:1px solid #DDE1E8;text-align:center}
+    .corr-table th{background:#0F2040;color:#fff}.cpos{background:#E6F5F2;color:#0B5E50}.cneg{background:#FEF0F0;color:#8B1E1E}
+    .data-table{width:100%;border-collapse:collapse;font-size:12px}.data-table th{background:#0F2040;color:#fff;padding:7px 10px}.data-table td{padding:5px 10px;border-bottom:1px solid #DDE1E8}
+    .likert-bar{margin-bottom:10px}.lb-label{font-size:12px;margin-bottom:3px;font-weight:500}
+    .lb-track{height:16px;background:#F4F6FA;border-radius:3px;overflow:hidden;display:flex}
+    .lb-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600}
+    canvas{max-width:100%!important;max-height:260px!important}`;
+  const bodyContent = lang==='en' ? tr(content,lang) : content;
+  const blob=new Blob(['\uFEFF'+`<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8"><title>${tr(title,lang)}</title><style>${css}</style></head><body><h1>${tr(title,lang)}</h1><p style="font-size:12px;color:#6B7A90">${lang==='en'?'Generated':'Generado'}: ${date} · AnalisisCuant</p>${bodyContent}</body></html>`],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`informe-cuantitativo-${lang}.html`; a.click();
+}
+
+function exportTXT(){
+  const cards=document.querySelectorAll('.res-card');
+  let txt=`INFORME DE ANÁLISIS CUANTITATIVO\n${'='.repeat(60)}\n`;
+  txt+=`${document.getElementById('resTitle').textContent}\n`;
+  txt+=`Fecha: ${new Date().toLocaleDateString('es-CO')}\n\n`;
+  cards.forEach(card=>{
+    const title=card.querySelector('.rc-title')?.textContent||'';
+    const body=card.querySelector('.rc-body')?.innerText||'';
+    txt+=`\n${'─'.repeat(60)}\n${title.toUpperCase()}\n${'─'.repeat(60)}\n${body}\n`;
+  });
+  const blob=new Blob(['\uFEFF'+txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='informe-cuantitativo.txt'; a.click();
+}
+
+function resetAll(){
+  rawData=[]; headers=[]; numericCols=[]; selectedCols=[]; destroyCharts();
+  document.getElementById('filesList').innerHTML='';
+  document.getElementById('previewSection').style.display='none';
+  document.getElementById('resultsArea').style.display='none';
+  document.getElementById('emptyState').style.display='flex';
+  document.getElementById('btnNext1').disabled=true;
+  document.getElementById('pasteArea').value='';
+  document.getElementById('colSelector').innerHTML='';
+  document.getElementById('alertBox1').className='alert';
+  document.getElementById('sidebarSections').style.display='none';
+  ['sb-likert-btn','sb-fact-btn'].forEach(id=>document.getElementById(id).style.display='none');
+  goStep(0);
+}
+
+// ══ INIT ══
+renderPreview();
+
+</script>
+</body>
+</html>
